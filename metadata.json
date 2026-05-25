@@ -1,0 +1,6 @@
+{
+  "name": "Grüss Gott",
+  "description": "École de langues (Allemand, prépa examens Goethe, ÖSD, telc) et Auto-école haut de gamme à Yaoundé (Biyem-Assi). Pré-inscription, calendrier et tarifs.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
