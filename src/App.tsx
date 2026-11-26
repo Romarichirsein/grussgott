@@ -31,7 +31,9 @@ import {
   FileText,
   DollarSign,
   Printer,
-  ChevronDown
+  ChevronDown,
+  Maximize,
+  Minimize
 } from 'lucide-react';
 import { Language } from './types';
 import { translations } from './translations';
@@ -54,6 +56,27 @@ export default function App() {
   
   // Mobile responsive navigation state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Fullscreen mode state
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+  };
 
   // German Pathway tool states
   const [selectedPathway, setSelectedPathway] = useState<'study' | 'nurse' | 'aupair' | 'spouse'>('study');
@@ -361,6 +384,35 @@ I wish to book my physical admission appointment at Yaounde campus.`;
           {/* Controls Box */}
           <div className="flex items-center gap-2">
 
+            {/* Language Switcher in Header */}
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 transition-all cursor-pointer border border-neutral-200 shadow-sm hover:shadow"
+              title={currentLanguage === 'fr' ? 'Switch to English' : 'Passer en Français'}
+            >
+              <Globe className="w-3.5 h-3.5 text-brand-maroon-700" />
+              <span className="text-[10.5px] font-bold">{currentLanguage === 'fr' ? 'EN' : 'FR'}</span>
+            </button>
+
+            {/* Fullscreen Mode Toggle Button */}
+            <button
+              onClick={toggleFullscreen}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 transition-all cursor-pointer border border-neutral-200 shadow-sm hover:shadow"
+              title={isFullscreen ? (currentLanguage === 'fr' ? "Quitter le plein écran" : "Exit Fullscreen") : (currentLanguage === 'fr' ? "Passer en plein écran" : "Fullscreen Mode")}
+            >
+              {isFullscreen ? (
+                <>
+                  <Minimize className="w-3.5 h-3.5 text-brand-maroon-700" />
+                  <span className="hidden sm:inline text-[10.5px] font-bold">{currentLanguage === 'fr' ? "Réduire" : "Exit"}</span>
+                </>
+              ) : (
+                <>
+                  <Maximize className="w-3.5 h-3.5 text-brand-maroon-700" />
+                  <span className="hidden sm:inline text-[10.5px] font-bold">{currentLanguage === 'fr' ? "Plein Écran" : "Plein Écran"}</span>
+                </>
+              )}
+            </button>
+
             {/* CTA Admission Button routing to Contact tab */}
             <button
               onClick={() => navigateToPage('contact')}
@@ -435,7 +487,7 @@ I wish to book my physical admission appointment at Yaounde campus.`;
       </header>
 
       {/* Main Content Area dynamically routing via state with slide and fade animation */}
-      <main className="max-w-7xl mx-auto px-4 md:px-8 py-6 space-y-24">
+      <main className="w-full overflow-x-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentPage}
@@ -443,7 +495,7 @@ I wish to book my physical admission appointment at Yaounde campus.`;
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.25 }}
-            className="space-y-24"
+            className="w-full"
           >
             {/* Smooth fade and scale transition when user toggles between French and English */}
             <motion.div
@@ -452,18 +504,20 @@ I wish to book my physical admission appointment at Yaounde campus.`;
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-              className="space-y-24"
+              className="w-full"
             >
             
             {/* -------------------------------------------------------------
                 CURRENT PAGE: LANGUAGES (LINGUISTICS EXCELLENCE POLE)
                 ------------------------------------------------------------- */}
             {currentPage === 'languages' && (
-              <div className="space-y-24">
-                {/* HERO BANNER SECTION (MODULATED) */}
+              <div className="w-full space-y-16 md:space-y-24">
+                {/* HERO BANNER SECTION (FULL SCREEN CINEMATIC BANNER) */}
                 <HeroSection currentLanguage={currentLanguage} onNavigateSection={handleHeroNavigation} />
 
-                {/* LES RENTRÉES DE NIVEAU (Course catalog table with fees) */}
+                {/* CONTENT SECTIONS WRAPPER */}
+                <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-20 md:space-y-24 pb-12">
+                  {/* LES RENTRÉES DE NIVEAU (Course catalog table with fees) */}
                 <CoursePricing 
                   currentLanguage={currentLanguage} 
                   onOpenRegWithService={(id) => {
@@ -703,13 +757,14 @@ I wish to book my physical admission appointment at Yaounde campus.`;
                   </div>
                 </div>
               </div>
+            </div>
             )}
 
             {/* -------------------------------------------------------------
                 CURRENT PAGE: DRIVING (AUTO-ECOLE GRUSS GOTT)
                 ------------------------------------------------------------- */}
             {currentPage === 'driving' && (
-              <div className="space-y-24">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-20 md:space-y-24">
                 {/* AUTO-ÉCOLE HERO SHOWCASE */}
                 <div className="bg-gradient-to-br from-[#800020] to-[#2B000C] text-white rounded-3xl p-6 md:p-12 border border-white/10 shadow-xl overflow-hidden relative text-left">
                   {/* Glowing tire trace SVG graphic overlay */}
@@ -1004,7 +1059,7 @@ I wish to book my physical admission appointment at Yaounde campus.`;
                 CURRENT PAGE: CALENDAR & DETAILED PLANNER INDEX
                 ------------------------------------------------------------- */}
             {currentPage === 'calendar' && (
-              <div className="space-y-12">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-12">
                 <CalendarSection 
                   currentLanguage={currentLanguage} 
                   onSelectEvent={(type) => {
@@ -1062,17 +1117,19 @@ I wish to book my physical admission appointment at Yaounde campus.`;
                 CURRENT PAGE: ABOUT US (A PROPOS DE L'ECOLE GRÜSS GOTT)
                 ------------------------------------------------------------- */}
             {currentPage === 'about' && (
-              <AboutUsPage 
-                currentLanguage={currentLanguage} 
-                onNavigateToContact={() => navigateToPage('contact')} 
-              />
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12">
+                <AboutUsPage 
+                  currentLanguage={currentLanguage} 
+                  onNavigateToContact={() => navigateToPage('contact')} 
+                />
+              </div>
             )}
 
             {/* -------------------------------------------------------------
                 CURRENT PAGE: CONTACT & DYNAMIC QUOTATION PANEL
                 ------------------------------------------------------------- */}
             {currentPage === 'contact' && (
-              <div className="space-y-24">
+              <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-12 space-y-20 md:space-y-24">
                 
                 {/* INTERACTIVE QUOTATION WIZARD & PRE-REGISTRATION INVOICE PANEL */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start text-left">
@@ -1451,7 +1508,9 @@ I wish to book my physical admission appointment at Yaounde campus.`;
             GLOBAL FAQ ACCORDION - Ansers common German & Driving school
             questions directly at the bottom to reduce support load.
             ------------------------------------------------------------- */}
-        <FAQAccordion currentLanguage={currentLanguage} />
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-16">
+          <FAQAccordion currentLanguage={currentLanguage} />
+        </div>
 
       </main>
 
@@ -1481,20 +1540,29 @@ I wish to book my physical admission appointment at Yaounde campus.`;
       {/* FLOATERS & MODALS */}
       <WhatsAppButton currentLanguage={currentLanguage} />
 
-      {/* Floating Language Toggle (Bottom-Left) */}
-      <div className="fixed bottom-6 left-6 z-50">
-        <button
-          onClick={toggleLanguage}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-neutral-50 shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-neutral-200/95 transition-all text-neutral-800 text-xs font-sans font-bold cursor-pointer group active:scale-95 hover:-translate-y-0.5"
-          id="language-translator-toggle"
-          title={currentLanguage === 'fr' ? 'Switch to English' : 'Passer au Français'}
-        >
-          <Globe className="w-4 h-4 text-[#800020] animate-spin-slow group-hover:scale-110 transition-transform" />
-          <span className="font-mono text-neutral-600 tracking-wider">
-            {currentLanguage === 'fr' ? 'FR • EN' : 'EN • FR'}
-          </span>
-        </button>
-      </div>
+      {/* Floating Language Toggle (Bottom-Left, displayed when scrolled) */}
+      <AnimatePresence>
+        {scrolled && (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed bottom-6 left-6 z-50"
+          >
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-neutral-50 shadow-[0_4px_20px_rgba(0,0,0,0.15)] border border-neutral-200/95 transition-all text-neutral-800 text-xs font-sans font-bold cursor-pointer group active:scale-95 hover:-translate-y-0.5"
+              id="language-translator-toggle"
+              title={currentLanguage === 'fr' ? 'Switch to English' : 'Passer au Français'}
+            >
+              <Globe className="w-4 h-4 text-[#800020] animate-spin-slow group-hover:scale-110 transition-transform" />
+              <span className="font-mono text-neutral-600 tracking-wider">
+                {currentLanguage === 'fr' ? 'FR • EN' : 'EN • FR'}
+              </span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
     </div>
   );
